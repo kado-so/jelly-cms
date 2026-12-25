@@ -1,0 +1,106 @@
+{
+  "name": "galleycms",
+  "version": "1.0.0",
+  "description": "Agent-native headless CMS with separate authoring and delivery planes, zero WYSIWYG editor, CI-style content reviews, built-in image optimization, OG/SERP tooling, and Drizzle support.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kado-so/galleycms.git"
+  },
+  "homepage": "https://github.com/kado-so/galleycms",
+  "bugs": {
+    "url": "https://github.com/kado-so/galleycms/issues"
+  },
+  "keywords": [
+    "cms",
+    "headless-cms",
+    "mcp",
+    "ai-agents",
+    "drizzle",
+    "typescript",
+    "markdown",
+    "seo",
+    "open-graph"
+  ],
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./authoring": {
+      "types": "./dist/authoring.d.ts",
+      "import": "./dist/authoring.js"
+    },
+    "./delivery": {
+      "types": "./dist/delivery.d.ts",
+      "import": "./dist/delivery.js"
+    },
+    "./drizzle": {
+      "types": "./dist/drizzle.d.ts",
+      "import": "./dist/drizzle.js"
+    },
+    "./storage": {
+      "types": "./dist/storage.d.ts",
+      "import": "./dist/storage.js"
+    },
+    "./skills": {
+      "types": "./dist/skills.d.ts",
+      "import": "./dist/skills.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "oxlint src tests examples",
+    "format": "oxfmt src tests examples",
+    "format:check": "oxfmt --check src tests examples",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build",
+    "demo": "node --import tsx examples/dual-server/demo.ts"
+  },
+  "dependencies": {
+    "@jsquash/jpeg": "^1.6.0",
+    "@jsquash/png": "^3.1.1",
+    "@jsquash/resize": "^2.1.0",
+    "@jsquash/webp": "^1.5.0",
+    "@resvg/resvg-wasm": "^2.6.2"
+  },
+  "peerDependencies": {
+    "drizzle-orm": ">=0.38.0",
+    "sharp": ">=0.33.0",
+    "zod": ">=3.24.0 || >=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "drizzle-orm": {
+      "optional": true
+    },
+    "sharp": {
+      "optional": true
+    },
+    "zod": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "drizzle-orm": "^0.45.4",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "tsup": "^9.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
