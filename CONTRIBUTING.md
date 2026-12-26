@@ -1,6 +1,6 @@
-# Contributing to GalleyCMS
+# Contributing to JellyCMS
 
-A clearer error message, a new built-in content check rule, a storage/database adapter improvement, or an integration example for another TypeScript framework makes a great first contribution. If you are planning a major schema or protocol change, [open an issue](https://github.com/kado-so/galleycms/issues/new/choose) first so we can discuss compatibility.
+A clearer error message, a new built-in content check rule, a storage/database adapter improvement, or an integration example for another TypeScript framework makes a great first contribution. If you are planning a major schema or protocol change, [open an issue](https://github.com/kado-so/jelly-cms/issues/new/choose) first so we can discuss compatibility.
 
 ## Get set up
 
@@ -25,7 +25,7 @@ The dual-server demo starts a separate Authoring server (with MCP, review consol
 - [src/delivery/](src/delivery/) — Read-only Delivery plane (Direct DB + HTTP client modes), LRU/Redis caching with tag invalidation & schedule-aware TTLs, and SEO/OG/JSON-LD/sitemap/RSS/`llms.txt` helpers.
 - [src/skills/](src/skills/) — Bundled `SKILL.md` guides for agent authoring, zero-API-key CI review, and showing↔authoring preview layout sync.
 
-Keep `galleycms` framework-agnostic and independent of any single hosting provider. Never introduce a WYSIWYG editor, hidden migrations, or external SaaS dependencies.
+Keep `jelly-cms` framework-agnostic and independent of any single hosting provider. Never introduce a WYSIWYG editor, hidden migrations, or external SaaS dependencies.
 
 ## Before opening a pull request
 

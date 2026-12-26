@@ -1,6 +1,6 @@
-import { GalleyError } from "../core/errors.js";
+import { JellyError } from "../core/errors.js";
 import type { Actor, CheckAnnotation, CheckStatus } from "../core/types.js";
-import { GALLEY_SKILLS } from "../skills/index.js";
+import { JELLY_SKILLS } from "../skills/index.js";
 import type { AuthoringEngine, BlockPatchOp, MarkdownSearchReplaceEdit } from "./engine.js";
 
 export interface McpToolDefinition {
@@ -17,11 +17,11 @@ export interface McpToolDefinition {
 
 const MCP_PROTOCOL_VERSION = "2025-03-26";
 
-export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
+export const JELLY_MCP_TOOLS: readonly McpToolDefinition[] = [
   {
-    name: "galley_describe",
+    name: "jelly_describe",
     description:
-      "Inspect all GalleyCMS collections, marketing page templates, block types, singles/globals, JSON Schemas, editorial instructions, and CI check rubrics.",
+      "Inspect all JellyCMS collections, marketing page templates, block types, singles/globals, JSON Schemas, editorial instructions, and CI check rubrics.",
     inputSchema: { type: "object", properties: {} },
     annotations: {
       readOnlyHint: true,
@@ -31,7 +31,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_list",
+    name: "jelly_list",
     description:
       "List entries across collections, marketing pages, or singles with optional filters.",
     inputSchema: {
@@ -53,7 +53,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_get",
+    name: "jelly_get",
     description:
       "Read a single entry (draft + published metadata, version token, references, CI check statuses, publish gate, and open human review notes).",
     inputSchema: {
@@ -72,7 +72,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_save_draft",
+    name: "jelly_save_draft",
     description:
       "Create a new draft or replace an existing draft. Updates require expectedVersion (optimistic CAS). Automatically runs deterministic CI checks.",
     inputSchema: {
@@ -94,7 +94,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_patch_draft",
+    name: "jelly_patch_draft",
     description:
       "Token-efficient targeted draft patch: update specific fields, apply exact search/replace edits on Markdown fields, or insert/update/move/remove page blocks.",
     inputSchema: {
@@ -129,7 +129,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_diff",
+    name: "jelly_diff",
     description:
       "Inspect line-level Markdown diffs and semantic block diffs between draft and live or between any two versions.",
     inputSchema: {
@@ -149,7 +149,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_versions",
+    name: "jelly_versions",
     description: "List immutable version history for an entry.",
     inputSchema: {
       type: "object",
@@ -164,7 +164,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_rollback",
+    name: "jelly_rollback",
     description: "Roll back an entry's draft or live published snapshot to a prior version number.",
     inputSchema: {
       type: "object",
@@ -184,7 +184,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_publish",
+    name: "jelly_publish",
     description:
       "Publish (or schedule via ISO publishedAt) an entry if all required CI checks pass and actor scope permits.",
     inputSchema: {
@@ -205,7 +205,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_unpublish",
+    name: "jelly_unpublish",
     description: "Take a live entry offline while keeping its draft and version history intact.",
     inputSchema: {
       type: "object",
@@ -220,7 +220,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_get_check_rubrics",
+    name: "jelly_get_check_rubrics",
     description:
       "Fetch CI review rubrics, current draft snapshot, and open human review notes so your coding agent can review the draft with zero CMS LLM API key.",
     inputSchema: {
@@ -236,7 +236,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_submit_check",
+    name: "jelly_submit_check",
     description:
       "Submit a CI-style Check Run (pass | warn | fail | pending) with structured annotations pinned to (entryId, version).",
     inputSchema: {
@@ -259,7 +259,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_review_notes",
+    name: "jelly_review_notes",
     description:
       "List open/resolved human review notes on an entry, add a note, or resolve an addressed note.",
     inputSchema: {
@@ -283,9 +283,9 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_upload_media",
+    name: "jelly_upload_media",
     description:
-      "Upload an image (base64). GalleyCMS optimizes it internally (WebP responsive variants, EXIF strip, ThumbHash, optional 1200x630 OG variant) and returns mediaId.",
+      "Upload an image (base64). JellyCMS optimizes it internally (WebP responsive variants, EXIF strip, ThumbHash, optional 1200x630 OG variant) and returns mediaId.",
     inputSchema: {
       type: "object",
       required: ["filename", "alt", "base64"],
@@ -304,7 +304,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_generate_og_card",
+    name: "jelly_generate_og_card",
     description:
       "Render a crisp 1200x630 Open Graph PNG card internally (zero external services) and optionally attach it to an entry's seo.ogImageId.",
     inputSchema: {
@@ -330,7 +330,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_preview_url",
+    name: "jelly_preview_url",
     description:
       "Generate a time-limited HMAC-signed private preview URL on the Authoring plane for human inspection.",
     inputSchema: {
@@ -350,7 +350,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_releases",
+    name: "jelly_releases",
     description:
       "Create, inspect, add entries to, publish, or roll back atomic multi-entry Releases.",
     inputSchema: {
@@ -374,7 +374,7 @@ export const GALLEY_MCP_TOOLS: readonly McpToolDefinition[] = [
     },
   },
   {
-    name: "galley_redirects",
+    name: "jelly_redirects",
     description: "List, create/update, or delete URL redirects (301/302/307/308).",
     inputSchema: {
       type: "object",
@@ -403,10 +403,10 @@ export async function executeMcpTool(
   args: Record<string, unknown>,
 ): Promise<unknown> {
   switch (toolName) {
-    case "galley_describe":
+    case "jelly_describe":
       return engine.describeSchema();
 
-    case "galley_list":
+    case "jelly_list":
       return engine.listEntries(actor, {
         collection: typeof args.collection === "string" ? args.collection : undefined,
         kind: args.kind as "collection" | "page" | "single" | undefined,
@@ -416,7 +416,7 @@ export async function executeMcpTool(
         offset: typeof args.offset === "number" ? args.offset : undefined,
       });
 
-    case "galley_get": {
+    case "jelly_get": {
       if (typeof args.id === "string" && args.id) {
         return engine.getEntry(actor, args.id, { includeRefs: true, includeChecks: true });
       }
@@ -424,10 +424,10 @@ export async function executeMcpTool(
         const entry = await engine.getEntryBySlug(actor, args.collection, args.slug);
         return engine.getEntry(actor, entry.id, { includeRefs: true, includeChecks: true });
       }
-      throw new GalleyError("VALIDATION_ERROR", "Provide either id or collection + slug.", 400);
+      throw new JellyError("VALIDATION_ERROR", "Provide either id or collection + slug.", 400);
     }
 
-    case "galley_save_draft":
+    case "jelly_save_draft":
       return engine.saveDraft(actor, {
         collection: String(args.collection ?? ""),
         id: typeof args.id === "string" ? args.id : undefined,
@@ -437,7 +437,7 @@ export async function executeMcpTool(
         message: typeof args.message === "string" ? args.message : undefined,
       });
 
-    case "galley_patch_draft":
+    case "jelly_patch_draft":
       return engine.patchDraft(actor, {
         id: String(args.id ?? ""),
         expectedVersion: Number(args.expectedVersion),
@@ -447,20 +447,20 @@ export async function executeMcpTool(
         message: typeof args.message === "string" ? args.message : undefined,
       });
 
-    case "galley_diff":
+    case "jelly_diff":
       return engine.diffEntry(actor, String(args.id ?? ""), {
         fromVersion: typeof args.fromVersion === "number" ? args.fromVersion : undefined,
         toVersion: typeof args.toVersion === "number" ? args.toVersion : undefined,
       });
 
-    case "galley_versions":
+    case "jelly_versions":
       return engine.listVersions(
         actor,
         String(args.id ?? ""),
         typeof args.limit === "number" ? args.limit : 50,
       );
 
-    case "galley_rollback":
+    case "jelly_rollback":
       return engine.rollbackEntry(actor, {
         id: String(args.id ?? ""),
         targetVersion: Number(args.targetVersion),
@@ -468,7 +468,7 @@ export async function executeMcpTool(
         message: typeof args.message === "string" ? args.message : undefined,
       });
 
-    case "galley_publish":
+    case "jelly_publish":
       return engine.publishEntry(actor, {
         id: String(args.id ?? ""),
         expectedVersion:
@@ -477,17 +477,17 @@ export async function executeMcpTool(
         message: typeof args.message === "string" ? args.message : undefined,
       });
 
-    case "galley_unpublish":
+    case "jelly_unpublish":
       return engine.unpublishEntry(
         actor,
         String(args.id ?? ""),
         typeof args.message === "string" ? args.message : undefined,
       );
 
-    case "galley_get_check_rubrics":
+    case "jelly_get_check_rubrics":
       return engine.getCheckRubrics(actor, String(args.entryId ?? ""));
 
-    case "galley_submit_check":
+    case "jelly_submit_check":
       return engine.submitCheckRun(actor, {
         entryId: String(args.entryId ?? ""),
         version: typeof args.version === "number" ? args.version : undefined,
@@ -497,7 +497,7 @@ export async function executeMcpTool(
         annotations: (args.annotations as readonly CheckAnnotation[] | undefined) ?? [],
       });
 
-    case "galley_review_notes": {
+    case "jelly_review_notes": {
       const action = String(args.action ?? "list");
       if (action === "list") {
         return engine.listReviewNotes(actor, String(args.entryId ?? ""), {
@@ -515,10 +515,10 @@ export async function executeMcpTool(
       if (action === "resolve") {
         return engine.resolveReviewNote(actor, String(args.noteId ?? ""));
       }
-      throw new GalleyError("VALIDATION_ERROR", `Unknown review_notes action "${action}".`, 400);
+      throw new JellyError("VALIDATION_ERROR", `Unknown review_notes action "${action}".`, 400);
     }
 
-    case "galley_upload_media": {
+    case "jelly_upload_media": {
       const b64 = String(args.base64 ?? "");
       const bytes = new Uint8Array(Buffer.from(b64, "base64"));
       const media = await engine.uploadMedia(actor, {
@@ -533,7 +533,7 @@ export async function executeMcpTool(
       };
     }
 
-    case "galley_generate_og_card":
+    case "jelly_generate_og_card":
       return engine.generateOgCard(actor, {
         entryId: typeof args.entryId === "string" ? args.entryId : undefined,
         title: typeof args.title === "string" ? args.title : undefined,
@@ -548,13 +548,13 @@ export async function executeMcpTool(
           typeof args.expectedVersion === "number" ? args.expectedVersion : undefined,
       });
 
-    case "galley_preview_url":
+    case "jelly_preview_url":
       return engine.createPreviewLink(actor, String(args.entryId ?? ""), {
         version: typeof args.version === "number" ? args.version : undefined,
         ttlSeconds: typeof args.ttlSeconds === "number" ? args.ttlSeconds : undefined,
       });
 
-    case "galley_releases": {
+    case "jelly_releases": {
       const action = String(args.action ?? "list");
       if (action === "list") return engine.listReleases(actor);
       if (action === "create") {
@@ -578,10 +578,10 @@ export async function executeMcpTool(
       if (action === "rollback") {
         return engine.rollbackRelease(actor, String(args.releaseId ?? ""));
       }
-      throw new GalleyError("VALIDATION_ERROR", `Unknown releases action "${action}".`, 400);
+      throw new JellyError("VALIDATION_ERROR", `Unknown releases action "${action}".`, 400);
     }
 
-    case "galley_redirects": {
+    case "jelly_redirects": {
       const action = String(args.action ?? "list");
       if (action === "list") return engine.listRedirects(actor);
       if (action === "upsert") {
@@ -595,11 +595,11 @@ export async function executeMcpTool(
       if (action === "delete") {
         return { deleted: await engine.deleteRedirect(actor, String(args.id ?? "")) };
       }
-      throw new GalleyError("VALIDATION_ERROR", `Unknown redirects action "${action}".`, 400);
+      throw new JellyError("VALIDATION_ERROR", `Unknown redirects action "${action}".`, 400);
     }
 
     default:
-      throw new GalleyError("NOT_FOUND", `Unknown MCP tool "${toolName}".`, 404);
+      throw new JellyError("NOT_FOUND", `Unknown MCP tool "${toolName}".`, 404);
   }
 }
 
@@ -638,7 +638,7 @@ async function handleSingleRpc(
               prompts: {},
             },
             serverInfo: {
-              name: "galleycms",
+              name: "jelly-cms",
               version: "1.0.0",
             },
           },
@@ -651,7 +651,7 @@ async function handleSingleRpc(
         return {
           jsonrpc: "2.0",
           id,
-          result: { tools: GALLEY_MCP_TOOLS },
+          result: { tools: JELLY_MCP_TOOLS },
         };
 
       case "tools/call": {
@@ -668,7 +668,7 @@ async function handleSingleRpc(
           };
         } catch (err) {
           const message = err instanceof Error ? err.message : "Tool execution failed.";
-          const payload = err instanceof GalleyError ? err.toJSON() : { error: { message } };
+          const payload = err instanceof JellyError ? err.toJSON() : { error: { message } };
           return {
             jsonrpc: "2.0",
             id,
@@ -687,12 +687,12 @@ async function handleSingleRpc(
           result: {
             resources: [
               {
-                uri: "galley://schema",
-                name: "GalleyCMS Content Schema",
+                uri: "jelly://schema",
+                name: "JellyCMS Content Schema",
                 description: "All collections, page templates, blocks, singles, and check rubrics.",
                 mimeType: "application/json",
               },
-              ...Object.values(GALLEY_SKILLS).map((s) => ({
+              ...Object.values(JELLY_SKILLS).map((s) => ({
                 uri: s.uri,
                 name: s.name,
                 description: s.description,
@@ -704,7 +704,7 @@ async function handleSingleRpc(
 
       case "resources/read": {
         const uri = String(params.uri ?? "");
-        if (uri === "galley://schema") {
+        if (uri === "jelly://schema") {
           return {
             jsonrpc: "2.0",
             id,
@@ -719,7 +719,7 @@ async function handleSingleRpc(
             },
           };
         }
-        const skill = Object.values(GALLEY_SKILLS).find((s) => s.uri === uri);
+        const skill = Object.values(JELLY_SKILLS).find((s) => s.uri === uri);
         if (skill) {
           return {
             jsonrpc: "2.0",
@@ -745,7 +745,7 @@ async function handleSingleRpc(
               {
                 name: "review_entry",
                 description:
-                  "Run a zero-API-key CI review of a GalleyCMS draft against its rubrics and submit structured Check Runs.",
+                  "Run a zero-API-key CI review of a JellyCMS draft against its rubrics and submit structured Check Runs.",
                 arguments: [{ name: "entryId", description: "Entry ID to review", required: true }],
               },
               {
@@ -773,7 +773,7 @@ async function handleSingleRpc(
                   role: "user",
                   content: {
                     type: "text",
-                    text: `${GALLEY_SKILLS.review.content}\n\nTarget entryId: ${entryId}\nCall \`galley_get_check_rubrics\` for this entry now, review the draft carefully, and submit each rubric result with \`galley_submit_check\`.`,
+                    text: `${JELLY_SKILLS.review.content}\n\nTarget entryId: ${entryId}\nCall \`jelly_get_check_rubrics\` for this entry now, review the draft carefully, and submit each rubric result with \`jelly_submit_check\`.`,
                   },
                 },
               ],
@@ -789,7 +789,7 @@ async function handleSingleRpc(
               messages: [
                 {
                   role: "user",
-                  content: { type: "text", text: GALLEY_SKILLS.previewSync.content },
+                  content: { type: "text", text: JELLY_SKILLS.previewSync.content },
                 },
               ],
             },
@@ -832,10 +832,10 @@ export async function handleMcpHttpRequest(
   if (request.method === "GET") {
     return Response.json(
       {
-        name: "galleycms",
+        name: "jelly-cms",
         protocol: "mcp-streamable-http",
         protocolVersion: MCP_PROTOCOL_VERSION,
-        tools: GALLEY_MCP_TOOLS.map((t) => t.name),
+        tools: JELLY_MCP_TOOLS.map((t) => t.name),
       },
       { headers: { "mcp-protocol-version": MCP_PROTOCOL_VERSION } },
     );

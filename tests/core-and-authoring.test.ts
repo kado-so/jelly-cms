@@ -4,7 +4,7 @@ import {
   block,
   collection,
   ConflictError,
-  defineGalleySchema,
+  defineJellySchema,
   ForbiddenError,
   pageTemplate,
   single,
@@ -31,7 +31,7 @@ const agentDraftOnly: Actor = {
 };
 
 function makeTestSchema() {
-  return defineGalleySchema({
+  return defineJellySchema({
     site: {
       name: "TestPress",
       baseUrl: "https://testpress.dev",
@@ -129,8 +129,8 @@ describe("Authoring Engine: drafts, CAS, patches, blocks, versioning, rollback &
       data: {
         title: "First Engineering Post",
         slug: "first-post",
-        summary: "A concise summary explaining how GalleyCMS separates authoring from showing.",
-        body: "## Problem\n\nOld CMS slowed deploys.\n\n## Solution\n\nUse GalleyCMS.",
+        summary: "A concise summary explaining how JellyCMS separates authoring from showing.",
+        body: "## Problem\n\nOld CMS slowed deploys.\n\n## Solution\n\nUse JellyCMS.",
       },
       message: "Initial draft",
     });
@@ -350,7 +350,7 @@ describe("Authoring Engine: drafts, CAS, patches, blocks, versioning, rollback &
     });
 
     const link = await engine.createPreviewLink(adminActor, entry.id, { ttlSeconds: 600 });
-    expect(link.url).toContain("https://ops.testpress.dev/galley/preview/");
+    expect(link.url).toContain("https://ops.testpress.dev/jelly/preview/");
     expect(engine.verifyPreview(link.token)?.entryId).toBe(entry.id);
     expect(engine.verifyPreview(`${link.token}tampered`)).toBeNull();
   });

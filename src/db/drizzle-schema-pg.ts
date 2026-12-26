@@ -12,15 +12,15 @@ import {
 import type { CheckAnnotation, MediaVariant, ReleaseItem } from "../core/types.js";
 
 /**
- * Fixed 8-table Drizzle PostgreSQL schema for GalleyCMS.
+ * Fixed 8-table Drizzle PostgreSQL schema for JellyCMS.
  * Spread or export these tables inside your app's Drizzle schema so `drizzle-kit generate`
- * manages GalleyCMS tables alongside your application tables with zero hidden migrations.
+ * manages JellyCMS tables alongside your application tables with zero hidden migrations.
  */
-export function galleyPgSchema(schemaName = "galley") {
+export function jellyPgSchema(schemaName = "jelly") {
   const schema = pgSchema(schemaName);
 
   const entries = schema.table(
-    "galley_entries",
+    "jelly_entries",
     {
       id: text("id").primaryKey(),
       collection: text("collection").notNull(),
@@ -46,14 +46,14 @@ export function galleyPgSchema(schemaName = "galley") {
       updatedBy: text("updated_by").notNull(),
     },
     (table) => [
-      uniqueIndex("galley_entries_collection_slug_idx").on(table.collection, table.slug),
-      uniqueIndex("galley_entries_path_idx").on(table.path),
-      index("galley_entries_status_pub_idx").on(table.collection, table.status, table.publishedAt),
+      uniqueIndex("jelly_entries_collection_slug_idx").on(table.collection, table.slug),
+      uniqueIndex("jelly_entries_path_idx").on(table.path),
+      index("jelly_entries_status_pub_idx").on(table.collection, table.status, table.publishedAt),
     ],
   );
 
   const versions = schema.table(
-    "galley_versions",
+    "jelly_versions",
     {
       id: text("id").primaryKey(),
       entryId: text("entry_id")
@@ -71,10 +71,10 @@ export function galleyPgSchema(schemaName = "galley") {
         .notNull()
         .defaultNow(),
     },
-    (table) => [uniqueIndex("galley_versions_entry_ver_idx").on(table.entryId, table.version)],
+    (table) => [uniqueIndex("jelly_versions_entry_ver_idx").on(table.entryId, table.version)],
   );
 
-  const media = schema.table("galley_media", {
+  const media = schema.table("jelly_media", {
     id: text("id").primaryKey(),
     sha256: text("sha256").notNull().unique(),
     filename: text("filename").notNull(),
@@ -98,7 +98,7 @@ export function galleyPgSchema(schemaName = "galley") {
   });
 
   const refs = schema.table(
-    "galley_refs",
+    "jelly_refs",
     {
       id: text("id").primaryKey(),
       sourceEntryId: text("source_entry_id")
@@ -111,13 +111,13 @@ export function galleyPgSchema(schemaName = "galley") {
       scope: text("scope").notNull(),
     },
     (table) => [
-      index("galley_refs_source_idx").on(table.sourceEntryId, table.scope),
-      index("galley_refs_target_idx").on(table.refKind, table.targetId, table.scope),
+      index("jelly_refs_source_idx").on(table.sourceEntryId, table.scope),
+      index("jelly_refs_target_idx").on(table.refKind, table.targetId, table.scope),
     ],
   );
 
   const checkRuns = schema.table(
-    "galley_check_runs",
+    "jelly_check_runs",
     {
       id: text("id").primaryKey(),
       entryId: text("entry_id")
@@ -141,12 +141,12 @@ export function galleyPgSchema(schemaName = "galley") {
         .defaultNow(),
     },
     (table) => [
-      uniqueIndex("galley_check_runs_unique_idx").on(table.entryId, table.version, table.checkName),
+      uniqueIndex("jelly_check_runs_unique_idx").on(table.entryId, table.version, table.checkName),
     ],
   );
 
   const reviewNotes = schema.table(
-    "galley_review_notes",
+    "jelly_review_notes",
     {
       id: text("id").primaryKey(),
       entryId: text("entry_id")
@@ -166,10 +166,10 @@ export function galleyPgSchema(schemaName = "galley") {
         .notNull()
         .defaultNow(),
     },
-    (table) => [index("galley_review_notes_entry_idx").on(table.entryId, table.status)],
+    (table) => [index("jelly_review_notes_entry_idx").on(table.entryId, table.status)],
   );
 
-  const releases = schema.table("galley_releases", {
+  const releases = schema.table("jelly_releases", {
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     description: text("description"),
@@ -186,7 +186,7 @@ export function galleyPgSchema(schemaName = "galley") {
     createdBy: text("created_by").notNull(),
   });
 
-  const redirects = schema.table("galley_redirects", {
+  const redirects = schema.table("jelly_redirects", {
     id: text("id").primaryKey(),
     fromPath: text("from_path").notNull().unique(),
     toPath: text("to_path").notNull(),
@@ -211,4 +211,4 @@ export function galleyPgSchema(schemaName = "galley") {
   };
 }
 
-export type GalleyPgTables = ReturnType<typeof galleyPgSchema>;
+export type JellyPgTables = ReturnType<typeof jellyPgSchema>;

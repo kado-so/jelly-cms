@@ -98,7 +98,7 @@ export async function optimizeAndStoreImage(
     );
   }
   if (detectedMime === "image/svg+xml" && options.allowSvg === false) {
-    throw new ValidationError("SVG uploads are disabled in this GalleyCMS instance.");
+    throw new ValidationError("SVG uploads are disabled in this JellyCMS instance.");
   }
 
   const id = newId();

@@ -18,8 +18,8 @@ import type {
   VersionKind,
 } from "../core/types.js";
 import type { DatabaseAdapter, ListEntriesFilter, ListEntriesResult } from "./adapter.js";
-import type { GalleyPgTables } from "./drizzle-schema-pg.js";
-import type { GalleySqliteTables } from "./drizzle-schema-sqlite.js";
+import type { JellyPgTables } from "./drizzle-schema-pg.js";
+import type { JellySqliteTables } from "./drizzle-schema-sqlite.js";
 
 function parseJson<T>(val: unknown, fallback: T): T {
   if (val === null || val === undefined) return fallback;
@@ -679,13 +679,13 @@ function buildDrizzleAdapter(
   };
 }
 
-export function createDrizzlePgAdapter(db: AnyDrizzleDb, tables: GalleyPgTables): DatabaseAdapter {
+export function createDrizzlePgAdapter(db: AnyDrizzleDb, tables: JellyPgTables): DatabaseAdapter {
   return buildDrizzleAdapter(db, tables, false);
 }
 
 export function createDrizzleSqliteAdapter(
   db: AnyDrizzleDb,
-  tables: GalleySqliteTables,
+  tables: JellySqliteTables,
 ): DatabaseAdapter {
   return buildDrizzleAdapter(db, tables, true);
 }

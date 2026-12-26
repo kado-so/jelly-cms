@@ -57,7 +57,7 @@ export function extractMediaIdFromSrc(src: string): string | null {
     const rest = trimmed.slice("media://".length).split(/[/?#]/)[0]?.trim();
     return rest || null;
   }
-  const match = /^\/(?:api\/)?(?:galley\/)?media\/([a-zA-Z0-9_-]+)/.exec(trimmed);
+  const match = /^\/(?:api\/)?(?:jelly\/)?media\/([a-zA-Z0-9_-]+)/.exec(trimmed);
   return match?.[1] ?? null;
 }
 
@@ -151,7 +151,7 @@ function renderInline(text: string, options?: RenderMarkdownOptions): string {
   const codeSpans: string[] = [];
   let working = text.replace(/`([^`]+)`/g, (_m, code: string) => {
     const idx = codeSpans.push(`<code>${escapeHtml(code)}</code>`) - 1;
-    return `@@GALLEYCODE${idx}@@`;
+    return `@@JELLYCODE${idx}@@`;
   });
 
   working = escapeHtml(working);
@@ -187,7 +187,7 @@ function renderInline(text: string, options?: RenderMarkdownOptions): string {
   working = working.replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,!?:;]|$)/g, "$1<em>$2</em>");
   working = working.replace(/~~([^~]+)~~/g, "<del>$1</del>");
 
-  return working.replace(/@@GALLEYCODE(\d+)@@/g, (_m, idx: string) => codeSpans[Number(idx)] ?? "");
+  return working.replace(/@@JELLYCODE(\d+)@@/g, (_m, idx: string) => codeSpans[Number(idx)] ?? "");
 }
 
 /**

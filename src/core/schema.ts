@@ -182,7 +182,7 @@ export interface SiteConfig {
   readonly brandColor?: string;
 }
 
-export interface GalleySchemaConfig {
+export interface JellySchemaConfig {
   readonly site?: SiteConfig;
   readonly collections?: Readonly<Record<string, Omit<CollectionDefinition, "kind" | "name">>>;
   readonly pages?: Readonly<Record<string, Omit<PageTemplateDefinition, "kind" | "name">>>;
@@ -192,7 +192,7 @@ export interface GalleySchemaConfig {
   readonly defaultAgentChecks?: readonly AgentCheckRubric[];
 }
 
-export interface ResolvedGalleySchema {
+export interface ResolvedJellySchema {
   readonly site: SiteConfig;
   readonly definitions: ReadonlyMap<string, AnyContentDefinition>;
   readonly collections: ReadonlyMap<string, CollectionDefinition>;
@@ -304,7 +304,7 @@ export function single<TSchema extends StandardSchemaV1<unknown, Record<string, 
 export const seoSchema: StandardSchemaV1<SeoMetadata | undefined, SeoMetadata | undefined> = {
   "~standard": {
     version: 1,
-    vendor: "galleycms",
+    vendor: "jelly-cms",
     validate(value: unknown) {
       if (value === undefined || value === null) {
         return { value: undefined };
@@ -392,7 +392,7 @@ export function zodSeoSchema<Z extends Record<string, any>>(z: Z) {
   });
 }
 
-export function defineGalleySchema(config: GalleySchemaConfig): ResolvedGalleySchema {
+export function defineJellySchema(config: JellySchemaConfig): ResolvedJellySchema {
   const definitions = new Map<string, AnyContentDefinition>();
   const collections = new Map<string, CollectionDefinition>();
   const pages = new Map<string, PageTemplateDefinition>();
@@ -428,7 +428,7 @@ export function defineGalleySchema(config: GalleySchemaConfig): ResolvedGalleySc
 
   return {
     site: {
-      name: config.site?.name ?? "GalleyCMS Site",
+      name: config.site?.name ?? "JellyCMS Site",
       baseUrl: (config.site?.baseUrl ?? "https://example.com").replace(/\/+$/, ""),
       defaultOgImageUrl: config.site?.defaultOgImageUrl,
       twitterHandle: config.site?.twitterHandle,
@@ -589,7 +589,7 @@ function introspectZodDef(def: Record<string, unknown>): Record<string, unknown>
   return {};
 }
 
-export function describeSchemaForAgents(schema: ResolvedGalleySchema): Record<string, unknown> {
+export function describeSchemaForAgents(schema: ResolvedJellySchema): Record<string, unknown> {
   const describeDef = (def: AnyContentDefinition) => ({
     name: def.name,
     kind: def.kind,

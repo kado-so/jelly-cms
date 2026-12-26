@@ -62,7 +62,7 @@ export function createPreviewToken(
     expires: nowSec + ttl,
   };
   const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
-  const sig = hmacSign("galley-preview", encoded, secret);
+  const sig = hmacSign("jelly-preview", encoded, secret);
   return `${encoded}.${sig}`;
 }
 
@@ -77,7 +77,7 @@ export function verifyPreviewToken(
   const [encoded, sig] = parts;
   if (!encoded || !sig) return null;
 
-  const expected = hmacSign("galley-preview", encoded, secret);
+  const expected = hmacSign("jelly-preview", encoded, secret);
   if (!timingSafeStringEqual(sig, expected)) return null;
 
   try {
@@ -101,7 +101,7 @@ export function verifyPreviewToken(
 }
 
 export function signWebhookPayload(body: string, timestamp: string, secret: string): string {
-  return hmacSign("galley-webhook", `${timestamp}.${body}`, secret);
+  return hmacSign("jelly-webhook", `${timestamp}.${body}`, secret);
 }
 
 export function verifyWebhookSignature(

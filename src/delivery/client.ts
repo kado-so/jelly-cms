@@ -135,7 +135,7 @@ export interface DirectDeliveryOptions {
   readonly cache?: CacheAdapter;
   /** Default cache TTL in seconds (clamped automatically if a scheduled post goes live sooner). Default: 60s. */
   readonly defaultTtlSeconds?: number;
-  /** Base path for public media URLs in SEO helpers (default: "/api/galley/media"). */
+  /** Base path for public media URLs in SEO helpers (default: "/api/jelly/media"). */
   readonly mediaBasePath?: string;
 }
 
@@ -147,7 +147,7 @@ export interface DirectDeliveryOptions {
 export function createDelivery(options: DirectDeliveryOptions): DeliveryClient {
   const cache = options.cache ?? new MemoryLruCache();
   const defaultTtl = options.defaultTtlSeconds ?? 60;
-  const mediaBasePath = (options.mediaBasePath ?? "/api/galley/media").replace(/\/+$/, "");
+  const mediaBasePath = (options.mediaBasePath ?? "/api/jelly/media").replace(/\/+$/, "");
 
   const computeTtl = async (): Promise<number> => {
     const nowMs = Date.now();
@@ -345,7 +345,7 @@ export function createDelivery(options: DirectDeliveryOptions): DeliveryClient {
 
 export interface HttpDeliveryOptions {
   readonly site: SiteConfig;
-  /** Base URL of the GalleyCMS Delivery HTTP endpoint (e.g. https://ops-internal.example.com/api/galley). */
+  /** Base URL of the JellyCMS Delivery HTTP endpoint (e.g. https://ops-internal.example.com/api/jelly). */
   readonly baseUrl: string;
   readonly cache?: CacheAdapter;
   readonly defaultTtlSeconds?: number;
@@ -390,7 +390,7 @@ export function createHttpDelivery(options: HttpDeliveryOptions): DeliveryClient
       return null;
     }
     if (!res.ok) {
-      throw new Error(`GalleyCMS HTTP Delivery failed (${res.status}) for ${path}`);
+      throw new Error(`JellyCMS HTTP Delivery failed (${res.status}) for ${path}`);
     }
 
     const etag = res.headers.get("etag") ?? undefined;

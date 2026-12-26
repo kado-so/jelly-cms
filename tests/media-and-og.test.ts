@@ -30,7 +30,7 @@ describe("Internal WASM Image Optimization, OG Card Generator & Storage Adapters
       title: "Separating Authoring from Delivery in Modern Headless CMSs",
       subtitle: "Zero WYSIWYG, CI content checks, and sub-millisecond cached reads.",
       eyebrow: "Engineering",
-      siteName: "GalleyCMS",
+      siteName: "JellyCMS",
       author: "Vaishnav",
       date: "2026-12-25",
       template: "editorial",
@@ -50,13 +50,13 @@ describe("Internal WASM Image Optimization, OG Card Generator & Storage Adapters
     // Use a real 1200x630 PNG from our OG renderer as input photo
     const sourcePng = await renderOgCardPng({
       title: "Sample Cover Photo",
-      siteName: "GalleyCMS",
+      siteName: "JellyCMS",
       template: "dark",
     });
 
     const asset = await optimizeAndStoreImage(storage, actor, {
       filename: "cover-photo.png",
-      alt: "Cover diagram showing GalleyCMS architecture",
+      alt: "Cover diagram showing JellyCMS architecture",
       bytes: sourcePng,
       generateOgVariant: true,
     });
@@ -94,7 +94,7 @@ describe("Internal WASM Image Optimization, OG Card Generator & Storage Adapters
   });
 
   it("reads/writes safely with localStorageAdapter and blocks path traversal", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "galley-storage-"));
+    const dir = mkdtempSync(join(tmpdir(), "jelly-storage-"));
     try {
       const local = createLocalStorageAdapter({ dir });
       const payload = new Uint8Array([1, 2, 3, 4]);

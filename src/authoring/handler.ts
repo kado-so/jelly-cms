@@ -1,4 +1,4 @@
-import { GalleyError, UnauthorizedError } from "../core/errors.js";
+import { JellyError, UnauthorizedError } from "../core/errors.js";
 import type { Actor, MediaAssetRecord } from "../core/types.js";
 import { renderAuthoringConsoleHtml } from "./console-ui.js";
 import type { AuthoringEngine } from "./engine.js";
@@ -36,7 +36,7 @@ function withCors(response: Response, origin?: string): Response {
 }
 
 function errorToResponse(err: unknown): Response {
-  if (err instanceof GalleyError) {
+  if (err instanceof JellyError) {
     return Response.json(err.toJSON(), { status: err.status });
   }
   const message = err instanceof Error ? err.message : "Internal server error.";
@@ -47,15 +47,15 @@ async function readJsonBody<T = Record<string, unknown>>(request: Request): Prom
   try {
     return (await request.json()) as T;
   } catch {
-    throw new GalleyError("VALIDATION_ERROR", "Invalid JSON request body.", 400);
+    throw new JellyError("VALIDATION_ERROR", "Invalid JSON request body.", 400);
   }
 }
 
 /**
- * Web Standard `fetch(Request) => Response` handler for the GalleyCMS Authoring Plane.
+ * Web Standard `fetch(Request) => Response` handler for the JellyCMS Authoring Plane.
  * Mount on Hono, Next.js App Router, Express, Fastify, Astro, TanStack Start, Bun, or Workers.
  *
- * Routes under `engine.basePath` (default `/galley`):
+ * Routes under `engine.basePath` (default `/jelly`):
  * - `GET  /`                           — Zero-editor Review & Preview Console UI
  * - `GET  /preview/:id`                — Private Authoring-only visual preview (token or auth)
  * - `GET  /media/:id`                  — Authoring-side media serving (auth or valid preview token)
@@ -101,7 +101,7 @@ export function createAuthoringHandler(
     if (pathname !== basePath && !pathname.startsWith(`${basePath}/`)) {
       return withCors(
         Response.json(
-          { error: { code: "NOT_FOUND", message: "Route outside GalleyCMS basePath." } },
+          { error: { code: "NOT_FOUND", message: "Route outside JellyCMS basePath." } },
           { status: 404 },
         ),
         corsOrigin,
@@ -219,7 +219,7 @@ export function createAuthoringHandler(
       // 3. All remaining routes require an authenticated Actor (fail closed)
       const actor = await authenticate(request);
       if (!actor) {
-        throw new UnauthorizedError("Valid authentication required for GalleyCMS Authoring.");
+        throw new UnauthorizedError("Valid authentication required for JellyCMS Authoring.");
       }
 
       // Console UI

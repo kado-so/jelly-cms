@@ -1,6 +1,6 @@
 export type ActorKind = "human" | "agent" | "system";
 
-export type GalleyScope =
+export type JellyScope =
   | "read"
   | "draft:write"
   | "media:write"
@@ -16,11 +16,11 @@ export interface Actor {
   readonly id: string;
   readonly name: string;
   readonly kind: ActorKind;
-  readonly scopes: readonly GalleyScope[];
+  readonly scopes: readonly JellyScope[];
   readonly metadata?: Record<string, unknown>;
 }
 
-export function actorHasScope(actor: Actor, required: GalleyScope): boolean {
+export function actorHasScope(actor: Actor, required: JellyScope): boolean {
   if (actor.scopes.includes("admin")) return true;
   return actor.scopes.includes(required);
 }

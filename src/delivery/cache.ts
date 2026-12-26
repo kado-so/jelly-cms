@@ -133,7 +133,7 @@ export function createRedisCache(
   client: RedisLikeClient,
   options?: { readonly keyPrefix?: string },
 ): CacheAdapter {
-  const prefix = options?.keyPrefix ?? "galley:cache:";
+  const prefix = options?.keyPrefix ?? "jelly:cache:";
   const k = (key: string) => `${prefix}k:${key}`;
   const t = (tag: string) => `${prefix}t:${tag}`;
 
@@ -215,7 +215,7 @@ export function clampTtlForSchedule(
 }
 
 /**
- * Verifies a signed GalleyCMS revalidation webhook and invalidates the cache tags.
+ * Verifies a signed JellyCMS revalidation webhook and invalidates the cache tags.
  */
 export async function processSignedRevalidationRequest(
   request: Request,
@@ -227,8 +227,8 @@ export async function processSignedRevalidationRequest(
     return new Response(null, { status: 405, headers: { Allow: "POST" } });
   }
   const rawBody = await request.text();
-  const timestamp = request.headers.get("x-galley-timestamp");
-  const signature = request.headers.get("x-galley-signature");
+  const timestamp = request.headers.get("x-jelly-timestamp");
+  const signature = request.headers.get("x-jelly-signature");
 
   if (!verifyWebhookSignature(rawBody, timestamp, signature, secret)) {
     return Response.json(

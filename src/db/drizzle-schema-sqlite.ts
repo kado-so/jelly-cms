@@ -1,11 +1,11 @@
 import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 /**
- * Fixed 8-table Drizzle SQLite schema for GalleyCMS (works with node:sqlite, libsql/Turso, better-sqlite3, D1).
+ * Fixed 8-table Drizzle SQLite schema for JellyCMS (works with node:sqlite, libsql/Turso, better-sqlite3, D1).
  */
-export function galleySqliteSchema() {
+export function jellySqliteSchema() {
   const entries = sqliteTable(
-    "galley_entries",
+    "jelly_entries",
     {
       id: text("id").primaryKey(),
       collection: text("collection").notNull(),
@@ -27,14 +27,14 @@ export function galleySqliteSchema() {
       updatedBy: text("updated_by").notNull(),
     },
     (table) => [
-      uniqueIndex("galley_entries_collection_slug_idx").on(table.collection, table.slug),
-      uniqueIndex("galley_entries_path_idx").on(table.path),
-      index("galley_entries_status_pub_idx").on(table.collection, table.status, table.publishedAt),
+      uniqueIndex("jelly_entries_collection_slug_idx").on(table.collection, table.slug),
+      uniqueIndex("jelly_entries_path_idx").on(table.path),
+      index("jelly_entries_status_pub_idx").on(table.collection, table.status, table.publishedAt),
     ],
   );
 
   const versions = sqliteTable(
-    "galley_versions",
+    "jelly_versions",
     {
       id: text("id").primaryKey(),
       entryId: text("entry_id")
@@ -50,10 +50,10 @@ export function galleySqliteSchema() {
       actorKind: text("actor_kind").notNull(),
       createdAt: text("created_at").notNull(),
     },
-    (table) => [uniqueIndex("galley_versions_entry_ver_idx").on(table.entryId, table.version)],
+    (table) => [uniqueIndex("jelly_versions_entry_ver_idx").on(table.entryId, table.version)],
   );
 
-  const media = sqliteTable("galley_media", {
+  const media = sqliteTable("jelly_media", {
     id: text("id").primaryKey(),
     sha256: text("sha256").notNull().unique(),
     filename: text("filename").notNull(),
@@ -75,7 +75,7 @@ export function galleySqliteSchema() {
   });
 
   const refs = sqliteTable(
-    "galley_refs",
+    "jelly_refs",
     {
       id: text("id").primaryKey(),
       sourceEntryId: text("source_entry_id")
@@ -88,13 +88,13 @@ export function galleySqliteSchema() {
       scope: text("scope").notNull(),
     },
     (table) => [
-      index("galley_refs_source_idx").on(table.sourceEntryId, table.scope),
-      index("galley_refs_target_idx").on(table.refKind, table.targetId, table.scope),
+      index("jelly_refs_source_idx").on(table.sourceEntryId, table.scope),
+      index("jelly_refs_target_idx").on(table.refKind, table.targetId, table.scope),
     ],
   );
 
   const checkRuns = sqliteTable(
-    "galley_check_runs",
+    "jelly_check_runs",
     {
       id: text("id").primaryKey(),
       entryId: text("entry_id")
@@ -114,12 +114,12 @@ export function galleySqliteSchema() {
       updatedAt: text("updated_at").notNull(),
     },
     (table) => [
-      uniqueIndex("galley_check_runs_unique_idx").on(table.entryId, table.version, table.checkName),
+      uniqueIndex("jelly_check_runs_unique_idx").on(table.entryId, table.version, table.checkName),
     ],
   );
 
   const reviewNotes = sqliteTable(
-    "galley_review_notes",
+    "jelly_review_notes",
     {
       id: text("id").primaryKey(),
       entryId: text("entry_id")
@@ -137,10 +137,10 @@ export function galleySqliteSchema() {
       resolvedAt: text("resolved_at"),
       createdAt: text("created_at").notNull(),
     },
-    (table) => [index("galley_review_notes_entry_idx").on(table.entryId, table.status)],
+    (table) => [index("jelly_review_notes_entry_idx").on(table.entryId, table.status)],
   );
 
-  const releases = sqliteTable("galley_releases", {
+  const releases = sqliteTable("jelly_releases", {
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     description: text("description"),
@@ -153,7 +153,7 @@ export function galleySqliteSchema() {
     createdBy: text("created_by").notNull(),
   });
 
-  const redirects = sqliteTable("galley_redirects", {
+  const redirects = sqliteTable("jelly_redirects", {
     id: text("id").primaryKey(),
     fromPath: text("from_path").notNull().unique(),
     toPath: text("to_path").notNull(),
@@ -175,4 +175,4 @@ export function galleySqliteSchema() {
   };
 }
 
-export type GalleySqliteTables = ReturnType<typeof galleySqliteSchema>;
+export type JellySqliteTables = ReturnType<typeof jellySqliteSchema>;

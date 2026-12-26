@@ -2,7 +2,7 @@ import { escapeHtml } from "../core/markdown.js";
 import type { SiteConfig } from "../core/schema.js";
 
 /**
- * Renders the zero-editor GalleyCMS Authoring Console UI.
+ * Renders the zero-editor JellyCMS Authoring Console UI.
  * Strictly read/inspect/preview/diff/check/review/lifecycle — NO WYSIWYG editor, NO form builder.
  */
 export function renderAuthoringConsoleHtml(options: {
@@ -21,7 +21,7 @@ export function renderAuthoringConsoleHtml(options: {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>GalleyCMS · ${siteName}</title>
+  <title>JellyCMS · ${siteName}</title>
   <style>
     :root {
       --bg: #f8fafc; --panel: #ffffff; --ink: #0f172a; --muted: #64748b;
@@ -89,7 +89,7 @@ export function renderAuthoringConsoleHtml(options: {
   <div class="shell">
     <aside class="nav">
       <div class="brand">
-        <strong>GalleyCMS</strong>
+        <strong>JellyCMS</strong>
         <span>Review Only</span>
       </div>
       <div id="nav-lists"></div>
@@ -194,7 +194,7 @@ export function renderAuthoringConsoleHtml(options: {
         topbar.style.display = "none";
         const releases = await api("/releases");
         listEl.innerHTML = '<div class="empty">' + releases.length + ' release(s)</div>';
-        stage.innerHTML = releases.length ? releases.map(r => '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>' + esc(r.name) + '</strong><span class="badge b-' + (r.status==="published"?"published":"draft") + '">' + esc(r.status) + '</span></div><p style="color:var(--muted)">' + esc(r.description || "") + ' · ' + r.items.length + ' entries</p><div class="actions">' + (r.status==="open" ? '<button class="btn btn-primary" onclick="publishRel(\\'' + r.id + '\\')">Publish Release</button>' : '') + (r.status==="published" ? '<button class="btn btn-danger" onclick="rollbackRel(\\'' + r.id + '\\')">Rollback Release</button>' : '') + '</div></div>').join("") : '<div class="empty">No releases yet. Agents can group multi-page launches via galley_releases.</div>';
+        stage.innerHTML = releases.length ? releases.map(r => '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>' + esc(r.name) + '</strong><span class="badge b-' + (r.status==="published"?"published":"draft") + '">' + esc(r.status) + '</span></div><p style="color:var(--muted)">' + esc(r.description || "") + ' · ' + r.items.length + ' entries</p><div class="actions">' + (r.status==="open" ? '<button class="btn btn-primary" onclick="publishRel(\\'' + r.id + '\\')">Publish Release</button>' : '') + (r.status==="published" ? '<button class="btn btn-danger" onclick="rollbackRel(\\'' + r.id + '\\')">Rollback Release</button>' : '') + '</div></div>').join("") : '<div class="empty">No releases yet. Agents can group multi-page launches via jelly_releases.</div>';
         return;
       }
 

@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { collection, defineGalleySchema, zodSeoSchema, type Actor } from "../src/index.js";
+import { collection, defineJellySchema, zodSeoSchema, type Actor } from "../src/index.js";
 import { createAuthoring, renderOgCardPng } from "../src/authoring.js";
 import {
   buildPictureProps,
@@ -16,8 +16,8 @@ import {
 } from "../src/delivery.js";
 import {
   createDrizzleSqliteAdapter,
-  galleyPgSchema,
-  galleySqliteSchema,
+  jellyPgSchema,
+  jellySqliteSchema,
   getMigrationSql,
 } from "../src/drizzle.js";
 import { createMemoryStorageAdapter } from "../src/storage.js";
@@ -43,25 +43,25 @@ function setupRealDrizzleSqlite() {
     return { rows: rows.map((r) => Object.values(r)) };
   });
 
-  const tables = galleySqliteSchema();
+  const tables = jellySqliteSchema();
   const adapter = createDrizzleSqliteAdapter(db, tables);
   return { sqlite, adapter };
 }
 
 describe("Drizzle SQLite/Postgres Schemas, Direct DB Delivery, HTTP Delivery, Caching & SEO", () => {
   it("exports valid Postgres and SQLite Drizzle schemas and SQL DDL", () => {
-    const pg = galleyPgSchema("cms");
+    const pg = jellyPgSchema("cms");
     expect(pg.entries).toBeDefined();
     expect(pg.checkRuns).toBeDefined();
     expect(pg.releases).toBeDefined();
 
     const pgSql = getMigrationSql("postgres", { schemaName: "cms" });
     expect(pgSql).toContain('CREATE SCHEMA IF NOT EXISTS "cms"');
-    expect(pgSql).toContain("galley_check_runs");
-    expect(pgSql).toContain("galley_redirects");
+    expect(pgSql).toContain("jelly_check_runs");
+    expect(pgSql).toContain("jelly_redirects");
 
     const sqliteSql = getMigrationSql("sqlite");
-    expect(sqliteSql).toContain("CREATE TABLE IF NOT EXISTS galley_entries");
+    expect(sqliteSql).toContain("CREATE TABLE IF NOT EXISTS jelly_entries");
   });
 
   it("enforces strict draft/media isolation across Direct DB & HTTP Delivery with caching and signed invalidation", async () => {
@@ -69,11 +69,11 @@ describe("Drizzle SQLite/Postgres Schemas, Direct DB Delivery, HTTP Delivery, Ca
     const storage = createMemoryStorageAdapter();
     const revalSecret = "revalidation-webhook-secret-32-bytes";
 
-    const schema = defineGalleySchema({
+    const schema = defineJellySchema({
       site: {
-        name: "GalleyDemo",
-        baseUrl: "https://demo.galleycms.dev",
-        twitterHandle: "@galleycms",
+        name: "JellyDemo",
+        baseUrl: "https://demo.jellycms.dev",
+        twitterHandle: "@jelly-cms",
       },
       collections: {
         posts: collection({
@@ -102,14 +102,14 @@ describe("Drizzle SQLite/Postgres Schemas, Direct DB Delivery, HTTP Delivery, Ca
 
     const deliveryHandler = createDeliveryHandler({
       delivery: directDelivery,
-      basePath: "/api/galley",
+      basePath: "/api/jelly",
       revalidateSecret: revalSecret,
     });
 
     // HTTP Delivery client talks strictly to deliveryHandler over fetch (zero DB access!)
     const httpDelivery = createHttpDelivery({
       site: schema.site,
-      baseUrl: "https://internal.example/api/galley",
+      baseUrl: "https://internal.example/api/jelly",
       defaultTtlSeconds: 120,
       fetch: async (input, init) => deliveryHandler(new Request(input, init)),
     });
@@ -124,7 +124,7 @@ describe("Drizzle SQLite/Postgres Schemas, Direct DB Delivery, HTTP Delivery, Ca
       },
       webhooks: [
         {
-          url: "https://showing.example/api/galley/revalidate",
+          url: "https://showing.example/api/jelly/revalidate",
           secret: revalSecret,
         },
       ],
@@ -135,7 +135,7 @@ describe("Drizzle SQLite/Postgres Schemas, Direct DB Delivery, HTTP Delivery, Ca
     });
 
     // Upload image & attach to a DRAFT post
-    const imgBytes = await renderOgCardPng({ title: "Draft Image", siteName: "GalleyDemo" });
+    const imgBytes = await renderOgCardPng({ title: "Draft Image", siteName: "JellyDemo" });
     const media = await engine.uploadMedia(actor, {
       filename: "hero.png",
       alt: "Hero diagram",
@@ -148,7 +148,7 @@ describe("Drizzle SQLite/Postgres Schemas, Direct DB Delivery, HTTP Delivery, Ca
       data: {
         title: "Hello Drizzle",
         slug: "hello-drizzle",
-        summary: "Running GalleyCMS end-to-end on real Drizzle SQLite tables with caching.",
+        summary: "Running JellyCMS end-to-end on real Drizzle SQLite tables with caching.",
         coverImage: media.id,
         body: "## Live\n\nThis article uses an optimized WebP hero.",
         seo: { keywords: ["drizzle", "headless-cms"] },
@@ -179,11 +179,11 @@ describe("Drizzle SQLite/Postgres Schemas, Direct DB Delivery, HTTP Delivery, Ca
     expect(pubMedia?.contentType).toBe("image/webp");
 
     // ETag 304 check on Delivery HTTP handler
-    const r1 = await deliveryHandler(new Request("https://internal.example/api/galley/entries"));
+    const r1 = await deliveryHandler(new Request("https://internal.example/api/jelly/entries"));
     expect(r1.status).toBe(200);
     const etag = r1.headers.get("etag")!;
     const r2 = await deliveryHandler(
-      new Request("https://internal.example/api/galley/entries", {
+      new Request("https://internal.example/api/jelly/entries", {
         headers: { "if-none-match": etag },
       }),
     );
@@ -191,7 +191,7 @@ describe("Drizzle SQLite/Postgres Schemas, Direct DB Delivery, HTTP Delivery, Ca
 
     // Verify Delivery handler NEVER exposes preview routes
     const noPreview = await deliveryHandler(
-      new Request(`https://internal.example/api/galley/preview/${entry.id}`),
+      new Request(`https://internal.example/api/jelly/preview/${entry.id}`),
     );
     expect(noPreview.status).toBe(404);
 
@@ -208,7 +208,7 @@ describe("Drizzle SQLite/Postgres Schemas, Direct DB Delivery, HTTP Delivery, Ca
     expect(pic.placeholderDataUrl).toMatch(/^data:image\/svg\+xml;base64,/);
 
     expect(await directDelivery.getSitemapXml()).toContain(
-      "https://demo.galleycms.dev/blog/hello-drizzle",
+      "https://demo.jellycms.dev/blog/hello-drizzle",
     );
     expect(await directDelivery.getRssXml({ collection: "posts" })).toContain(
       "<title>Hello Drizzle</title>",

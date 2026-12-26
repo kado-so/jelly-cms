@@ -5,7 +5,7 @@ import { z } from "zod";
 import {
   block,
   collection,
-  defineGalleySchema,
+  defineJellySchema,
   pageTemplate,
   single,
   zodSeoSchema,
@@ -25,7 +25,7 @@ import {
 } from "../../src/delivery.js";
 import {
   createDrizzleSqliteAdapter,
-  galleySqliteSchema,
+  jellySqliteSchema,
   getMigrationSql,
 } from "../../src/drizzle.js";
 import { createMemoryStorageAdapter } from "../../src/storage.js";
@@ -33,13 +33,13 @@ import { createMemoryStorageAdapter } from "../../src/storage.js";
 // ---------------------------------------------------------------------------
 // 1. Shared Content Schema (Blog Posts + Marketing Landing Pages + Site Nav)
 // ---------------------------------------------------------------------------
-const schema = defineGalleySchema({
+const schema = defineJellySchema({
   site: {
     name: "Acme Engineering",
     baseUrl: "http://127.0.0.1:17400",
     twitterHandle: "@acme_eng",
     brandColor: "#0f766e",
-    description: "Engineering notes and product pages powered by GalleyCMS.",
+    description: "Engineering notes and product pages powered by JellyCMS.",
   },
   defaultDeterministicChecks: builtinEditorialChecks({ maxEmDashes: 0 }),
   defaultPublishPolicy: {
@@ -145,7 +145,7 @@ const drizzleDb = drizzle(async (sql, params, method) => {
   return { rows: rows.map((r) => Object.values(r)) };
 });
 
-const tables = galleySqliteSchema();
+const tables = jellySqliteSchema();
 const dbAdapter = createDrizzleSqliteAdapter(drizzleDb, tables);
 const storage = createMemoryStorageAdapter();
 
@@ -204,11 +204,11 @@ const authoringEngine = createAuthoring({
   storage,
   secret: AUTHORING_SECRET,
   authoringBaseUrl: `http://127.0.0.1:${AUTHORING_PORT}`,
-  basePath: "/galley",
+  basePath: "/jelly",
   onInvalidate: (event) => directDeliveryForApi.invalidate(event),
   webhooks: [
     {
-      url: `http://127.0.0.1:${SHOWING_PORT}/api/galley/revalidate`,
+      url: `http://127.0.0.1:${SHOWING_PORT}/api/jelly/revalidate`,
       secret: REVALIDATE_SECRET,
       events: ["entry.published", "entry.unpublished", "entry.rolled_back", "release.published"],
     },
@@ -222,13 +222,13 @@ const authoringHandler = createAuthoringHandler({
 
 const deliveryApiHandler = createDeliveryHandler({
   delivery: directDeliveryForApi,
-  basePath: "/api/galley",
+  basePath: "/api/jelly",
 });
 
 const authoringServer = createServer(
   toNodeHandler(async (req) => {
     const url = new URL(req.url);
-    if (url.pathname.startsWith("/api/galley")) return deliveryApiHandler(req);
+    if (url.pathname.startsWith("/api/jelly")) return deliveryApiHandler(req);
     return authoringHandler(req);
   }),
 );
@@ -238,14 +238,14 @@ const authoringServer = createServer(
 // ---------------------------------------------------------------------------
 const showingDelivery = createHttpDelivery({
   site: schema.site,
-  baseUrl: `http://127.0.0.1:${AUTHORING_PORT}/api/galley`,
+  baseUrl: `http://127.0.0.1:${AUTHORING_PORT}/api/jelly`,
   defaultTtlSeconds: 60,
 });
 
 const showingServer = createServer(
   toNodeHandler(async (req) => {
     const url = new URL(req.url);
-    if (url.pathname === "/api/galley/revalidate") {
+    if (url.pathname === "/api/jelly/revalidate") {
       return showingDelivery.handleRevalidateWebhook(req, REVALIDATE_SECRET);
     }
     if (url.pathname === "/sitemap.xml") {
@@ -286,7 +286,7 @@ const showingServer = createServer(
 );
 
 async function callMcp(name: string, args: Record<string, unknown> = {}) {
-  const res = await fetch(`http://127.0.0.1:${AUTHORING_PORT}/galley/mcp`, {
+  const res = await fetch(`http://127.0.0.1:${AUTHORING_PORT}/jelly/mcp`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
@@ -312,7 +312,7 @@ async function main() {
   const t0 = performance.now();
 
   // Step 1: Agent creates a draft with an AI cliché (should fail deterministic CI check)
-  const draft1 = await callMcp("galley_save_draft", {
+  const draft1 = await callMcp("jelly_save_draft", {
     collection: "posts",
     data: {
       title: "Why we replaced our WYSIWYG CMS",
@@ -335,12 +335,12 @@ async function main() {
   console.log("2. Confirmed draft returns 404 on Showing server (strict plane isolation)");
 
   // Step 2: Publish attempt must be blocked by CI checks
-  const blocked = await callMcp("galley_publish", { id: entryId });
+  const blocked = await callMcp("jelly_publish", { id: entryId });
   if (!blocked.isError) throw new Error("Expected publish gate to block banned phrases!");
   console.log("3. Publish gate blocked banned AI clichés + missing editorial-voice check");
 
   // Step 3: Agent applies targeted search/replace patch + generates 1200x630 OG card + submits zero-API-key review
-  const patched = await callMcp("galley_patch_draft", {
+  const patched = await callMcp("jelly_patch_draft", {
     id: entryId,
     expectedVersion: 1,
     markdownEdits: [
@@ -353,7 +353,7 @@ async function main() {
     ],
     message: "Remove banned clichés",
   });
-  const og = await callMcp("galley_generate_og_card", {
+  const og = await callMcp("jelly_generate_og_card", {
     entryId,
     author: "Vaishnav",
     attachToEntry: true,
@@ -361,7 +361,7 @@ async function main() {
   });
   const currentVersion = og.data.entry.draftVersion as number;
 
-  await callMcp("galley_submit_check", {
+  await callMcp("jelly_submit_check", {
     entryId,
     version: currentVersion,
     checkName: "editorial-voice",
@@ -373,13 +373,13 @@ async function main() {
   );
 
   // Step 4: Verify Authoring-only private preview renders
-  const previewLink = await callMcp("galley_preview_url", { entryId });
+  const previewLink = await callMcp("jelly_preview_url", { entryId });
   const previewRes = await fetch(previewLink.data.url as string);
   if (!previewRes.ok) throw new Error("Private preview failed!");
   console.log(`5. Authoring-only private preview verified (${previewLink.data.path})`);
 
   // Step 5: Publish & verify Showing server serves live page + SEO/OG tags + sitemap + llms.txt
-  await callMcp("galley_publish", { id: entryId });
+  await callMcp("jelly_publish", { id: entryId });
   const liveRes = await fetch(`http://127.0.0.1:${SHOWING_PORT}/blog/why-we-replaced-wysiwyg-cms`);
   const liveHtml = await liveRes.text();
   if (!liveRes.ok || !liveHtml.includes("og:image") || !liveHtml.includes("application/ld+json")) {
@@ -391,21 +391,21 @@ async function main() {
   );
 
   // Step 6: Update live post, publish v5, then roll back live to v4
-  const v5Draft = await callMcp("galley_patch_draft", {
+  const v5Draft = await callMcp("jelly_patch_draft", {
     id: entryId,
     expectedVersion: currentVersion + 1,
     setFields: { title: "Temporary headline edit" },
     message: "Test headline update",
   });
-  await callMcp("galley_submit_check", {
+  await callMcp("jelly_submit_check", {
     entryId,
     version: v5Draft.data.entry.draftVersion,
     checkName: "editorial-voice",
     status: "pass",
     summary: "OK",
   });
-  await callMcp("galley_publish", { id: entryId });
-  await callMcp("galley_rollback", {
+  await callMcp("jelly_publish", { id: entryId });
+  await callMcp("jelly_rollback", {
     id: entryId,
     targetVersion: currentVersion + 1,
     target: "live",
@@ -421,7 +421,7 @@ async function main() {
   );
 
   if (process.argv.includes("--serve")) {
-    console.log(`\nAuthoring Console: http://127.0.0.1:${AUTHORING_PORT}/galley`);
+    console.log(`\nAuthoring Console: http://127.0.0.1:${AUTHORING_PORT}/jelly`);
     console.log(
       `Showing Site:      http://127.0.0.1:${SHOWING_PORT}/blog/why-we-replaced-wysiwyg-cms`,
     );

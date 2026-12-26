@@ -1,16 +1,16 @@
 {
-  "name": "galleycms",
+  "name": "jelly-cms",
   "version": "1.0.0",
   "description": "Agent-native headless CMS with separate authoring and delivery planes, zero WYSIWYG editor, CI-style content reviews, built-in image optimization, OG/SERP tooling, and Drizzle support.",
   "license": "Apache-2.0",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kado-so/galleycms.git"
+    "url": "git+https://github.com/kado-so/jelly-cms.git"
   },
-  "homepage": "https://github.com/kado-so/galleycms",
+  "homepage": "https://github.com/kado-so/jelly-cms",
   "bugs": {
-    "url": "https://github.com/kado-so/galleycms/issues"
+    "url": "https://github.com/kado-so/jelly-cms/issues"
   },
   "keywords": [
     "cms",
@@ -29,7 +29,7 @@
   },
   "files": [
     "dist",
-    "docs/assets/coo.png",
+    "docs/assets/jellie.png",
     "LICENSE",
     "README.md"
   ],

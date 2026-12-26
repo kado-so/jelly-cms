@@ -18,7 +18,7 @@ import {
   describeSchemaForAgents,
   validateWithSchema,
   type AnyContentDefinition,
-  type ResolvedGalleySchema,
+  type ResolvedJellySchema,
 } from "../core/schema.js";
 import {
   actorHasScope,
@@ -30,7 +30,7 @@ import {
   type CheckStatus,
   type EntryRecord,
   type EntryVersionRecord,
-  type GalleyScope,
+  type JellyScope,
   type InvalidationEvent,
   type MediaAssetRecord,
   type RedirectRecord,
@@ -65,14 +65,14 @@ export interface WebhookTarget {
 }
 
 export interface AuthoringOptions {
-  readonly schema: ResolvedGalleySchema;
+  readonly schema: ResolvedJellySchema;
   readonly db: DatabaseAdapter;
   readonly storage: StorageAdapter;
   /** Secret key (>= 16 chars) used to sign private preview tokens and revalidation webhooks. */
   readonly secret: string;
   /** Base URL of the Authoring plane (used for generating preview URLs). Default: "". */
   readonly authoringBaseUrl?: string;
-  /** Base path where GalleyCMS authoring is mounted (default: "/galley"). */
+  /** Base path where JellyCMS authoring is mounted (default: "/jelly"). */
   readonly basePath?: string;
   /** Image optimization settings (WASM pipeline). */
   readonly imageOptions?: ImageOptimizationOptions;
@@ -148,7 +148,7 @@ export interface GenerateOgCardInput {
   readonly expectedVersion?: number;
 }
 
-function assertScope(actor: Actor, scope: GalleyScope): void {
+function assertScope(actor: Actor, scope: JellyScope): void {
   if (!actorHasScope(actor, scope)) {
     throw new ForbiddenError(`Actor "${actor.id}" lacks required scope "${scope}".`);
   }
@@ -292,7 +292,7 @@ function extractRefsFromData(
 }
 
 export class AuthoringEngine {
-  readonly schema: ResolvedGalleySchema;
+  readonly schema: ResolvedJellySchema;
   readonly db: DatabaseAdapter;
   readonly storage: StorageAdapter;
   readonly secret: string;
@@ -306,14 +306,14 @@ export class AuthoringEngine {
 
   constructor(options: AuthoringOptions) {
     if (!options.secret || options.secret.length < 16) {
-      throw new ValidationError("GalleyCMS authoring requires a secret of at least 16 characters.");
+      throw new ValidationError("JellyCMS authoring requires a secret of at least 16 characters.");
     }
     this.schema = options.schema;
     this.db = options.db;
     this.storage = options.storage;
     this.secret = options.secret;
     this.authoringBaseUrl = (options.authoringBaseUrl ?? "").replace(/\/+$/, "");
-    this.basePath = `/${(options.basePath ?? "/galley").replace(/^\/+|\/+$/g, "")}`;
+    this.basePath = `/${(options.basePath ?? "/jelly").replace(/^\/+|\/+$/g, "")}`;
     this.imageOptions = options.imageOptions ?? {};
     this.ogCardOptions = options.ogCardOptions;
     this.onInvalidate = options.onInvalidate;
@@ -1026,7 +1026,7 @@ export class AuthoringEngine {
   /**
    * Returns all configured agent check rubrics + current draft snapshot + open review notes
    * so any BYO coding agent (Claude Code, Codex, Cursor, Antigravity) can perform CI reviews
-   * with zero LLM API key configured in GalleyCMS.
+   * with zero LLM API key configured in JellyCMS.
    */
   async getCheckRubrics(actor: Actor, entryId: string) {
     assertScope(actor, "read");
@@ -1600,9 +1600,9 @@ export class AuthoringEngine {
             method: "POST",
             headers: {
               "content-type": "application/json",
-              "x-galley-event": eventName,
-              "x-galley-timestamp": timestamp,
-              "x-galley-signature": signature,
+              "x-jelly-event": eventName,
+              "x-jelly-timestamp": timestamp,
+              "x-jelly-signature": signature,
             },
             body,
             signal: AbortSignal.timeout(5_000),

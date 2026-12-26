@@ -4,7 +4,7 @@ import type {
   CheckRuleContext,
   DeterministicCheckRule,
   PublishPolicy,
-  ResolvedGalleySchema,
+  ResolvedJellySchema,
 } from "../core/schema.js";
 import type {
   CheckAnnotation,
@@ -399,7 +399,7 @@ export function internalLinksRule(
               line: link.line,
               severity: "warning",
               ruleId: "internal-link-unresolved",
-              message: `Internal link "${cleanPath}" does not match any published GalleyCMS path or redirect.`,
+              message: `Internal link "${cleanPath}" does not match any published JellyCMS path or redirect.`,
               suggestion:
                 "Verify the target path exists or publish the linked page in the same release.",
             });
@@ -442,7 +442,7 @@ export interface PublishGateEvaluation {
 export function evaluatePublishGate(
   entry: EntryRecord,
   def: AnyContentDefinition,
-  schema: ResolvedGalleySchema,
+  schema: ResolvedJellySchema,
   allRuns: readonly CheckRunRecord[],
   reviewNotes: readonly ReviewNoteRecord[],
 ): PublishGateEvaluation {

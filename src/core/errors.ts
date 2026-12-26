@@ -1,11 +1,11 @@
-export class GalleyError extends Error {
+export class JellyError extends Error {
   readonly code: string;
   readonly status: number;
   readonly details?: unknown;
 
   constructor(code: string, message: string, status: number, details?: unknown) {
     super(message);
-    this.name = "GalleyError";
+    this.name = "JellyError";
     this.code = code;
     this.status = status;
     this.details = details;
@@ -22,42 +22,42 @@ export class GalleyError extends Error {
   }
 }
 
-export class ValidationError extends GalleyError {
+export class ValidationError extends JellyError {
   constructor(message: string, details?: unknown) {
     super("VALIDATION_ERROR", message, 400, details);
     this.name = "ValidationError";
   }
 }
 
-export class UnauthorizedError extends GalleyError {
+export class UnauthorizedError extends JellyError {
   constructor(message = "Authentication required.") {
     super("UNAUTHORIZED", message, 401);
     this.name = "UnauthorizedError";
   }
 }
 
-export class ForbiddenError extends GalleyError {
+export class ForbiddenError extends JellyError {
   constructor(message = "Insufficient permissions for this action.") {
     super("FORBIDDEN", message, 403);
     this.name = "ForbiddenError";
   }
 }
 
-export class NotFoundError extends GalleyError {
+export class NotFoundError extends JellyError {
   constructor(message = "Resource not found.") {
     super("NOT_FOUND", message, 404);
     this.name = "NotFoundError";
   }
 }
 
-export class ConflictError extends GalleyError {
+export class ConflictError extends JellyError {
   constructor(message: string, details?: unknown) {
     super("CONFLICT", message, 409, details);
     this.name = "ConflictError";
   }
 }
 
-export class PublishGateError extends GalleyError {
+export class PublishGateError extends JellyError {
   constructor(message: string, details?: unknown) {
     super("PUBLISH_GATE_FAILED", message, 422, details);
     this.name = "PublishGateError";

@@ -67,7 +67,7 @@ export function computeThumbHash(img: RgbaImage): string {
 }
 
 /**
- * Decodes a Galley ThumbHash into an inline blurred SVG data URI for instant `<img style="background-image: ...">` placeholders.
+ * Decodes a Jelly ThumbHash into an inline blurred SVG data URI for instant `<img style="background-image: ...">` placeholders.
  */
 export function thumbHashToDataUrl(hash: string): string {
   const bytes = Buffer.from(hash, "base64");

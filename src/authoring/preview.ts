@@ -313,7 +313,7 @@ export async function renderAuthoringPreviewDocument(
 </head>
 <body>
   <div class="g-banner">
-    <span><strong>GALLEY AUTHORING PREVIEW</strong> · ${escapeHtml(ctx.entry.collection)}/${escapeHtml(ctx.entry.slug)} · v${ctx.version} (${escapeHtml(ctx.entry.status)})</span>
+    <span><strong>JELLY AUTHORING PREVIEW</strong> · ${escapeHtml(ctx.entry.collection)}/${escapeHtml(ctx.entry.slug)} · v${ctx.version} (${escapeHtml(ctx.entry.status)})</span>
     <span>Private Authoring Plane Only · Not Indexed</span>
   </div>
   ${bodyHtml}

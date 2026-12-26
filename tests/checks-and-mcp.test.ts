@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
   collection,
-  defineGalleySchema,
+  defineJellySchema,
   PublishGateError,
   zodSeoSchema,
   type Actor,
@@ -30,7 +30,7 @@ const humanActor: Actor = {
 };
 
 function makeCheckedEngine() {
-  const schema = defineGalleySchema({
+  const schema = defineJellySchema({
     site: { name: "CheckPress", baseUrl: "https://checkpress.dev" },
     defaultDeterministicChecks: builtinEditorialChecks({ maxEmDashes: 0 }),
     collections: {
@@ -189,7 +189,7 @@ describe("CI-Style Checks, Zero-API-Key Agent Reviews & Streamable HTTP MCP", ()
 
     // Fail closed without token
     const unauth = await handler(
-      new Request("https://ops.checkpress.dev/galley/mcp", {
+      new Request("https://ops.checkpress.dev/jelly/mcp", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize" }),
@@ -199,7 +199,7 @@ describe("CI-Style Checks, Zero-API-Key Agent Reviews & Streamable HTTP MCP", ()
 
     const mcpCall = async (method: string, params?: Record<string, unknown>) => {
       const res = await handler(
-        new Request("https://ops.checkpress.dev/galley/mcp", {
+        new Request("https://ops.checkpress.dev/jelly/mcp", {
           method: "POST",
           headers: {
             authorization: "Bearer valid-token",
@@ -213,25 +213,25 @@ describe("CI-Style Checks, Zero-API-Key Agent Reviews & Streamable HTTP MCP", ()
     };
 
     const init = await mcpCall("initialize");
-    expect((init.result.serverInfo as { name: string }).name).toBe("galleycms");
+    expect((init.result.serverInfo as { name: string }).name).toBe("jelly-cms");
 
     const tools = await mcpCall("tools/list");
     const toolNames = (tools.result.tools as Array<{ name: string }>).map((t) => t.name);
-    expect(toolNames).toContain("galley_describe");
-    expect(toolNames).toContain("galley_patch_draft");
-    expect(toolNames).toContain("galley_get_check_rubrics");
-    expect(toolNames).toContain("galley_submit_check");
-    expect(toolNames).toContain("galley_generate_og_card");
+    expect(toolNames).toContain("jelly_describe");
+    expect(toolNames).toContain("jelly_patch_draft");
+    expect(toolNames).toContain("jelly_get_check_rubrics");
+    expect(toolNames).toContain("jelly_submit_check");
+    expect(toolNames).toContain("jelly_generate_og_card");
 
     const resources = await mcpCall("resources/list");
     const uris = (resources.result.resources as Array<{ uri: string }>).map((r) => r.uri);
-    expect(uris).toContain("galley://schema");
-    expect(uris).toContain("galley://skills/review");
-    expect(uris).toContain("galley://skills/preview-sync");
+    expect(uris).toContain("jelly://schema");
+    expect(uris).toContain("jelly://skills/review");
+    expect(uris).toContain("jelly://skills/preview-sync");
 
-    const skillRes = await mcpCall("resources/read", { uri: "galley://skills/review" });
+    const skillRes = await mcpCall("resources/read", { uri: "jelly://skills/review" });
     const skillText = (skillRes.result.contents as Array<{ text: string }>)[0]!.text;
-    expect(skillText).toContain("galley_submit_check");
+    expect(skillText).toContain("jelly_submit_check");
 
     const promptRes = await mcpCall("prompts/get", {
       name: "review_entry",
@@ -241,7 +241,7 @@ describe("CI-Style Checks, Zero-API-Key Agent Reviews & Streamable HTTP MCP", ()
 
     // Console UI renders with zero WYSIWYG editor
     const consoleRes = await handler(
-      new Request("https://ops.checkpress.dev/galley", {
+      new Request("https://ops.checkpress.dev/jelly", {
         headers: { authorization: "Bearer valid-token" },
       }),
     );

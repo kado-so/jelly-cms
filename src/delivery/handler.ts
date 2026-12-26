@@ -4,7 +4,7 @@ import type { DeliveryClient } from "./client.js";
 
 export interface DeliveryHandlerOptions {
   readonly delivery: DeliveryClient;
-  /** Base path where the read-only delivery API is mounted (default: "/api/galley"). */
+  /** Base path where the read-only delivery API is mounted (default: "/api/jelly"). */
   readonly basePath?: string;
   /** Optional webhook secret enabling `POST <basePath>/revalidate`. */
   readonly revalidateSecret?: string;
@@ -50,7 +50,7 @@ export function createDeliveryHandler(
   options: DeliveryHandlerOptions,
 ): (request: Request) => Promise<Response> {
   const { delivery, revalidateSecret, onTagsInvalidated, corsOrigin } = options;
-  const basePath = `/${(options.basePath ?? "/api/galley").replace(/^\/+|\/+$/g, "")}`;
+  const basePath = `/${(options.basePath ?? "/api/jelly").replace(/^\/+|\/+$/g, "")}`;
   const cacheControl = options.cacheControl ?? "public, max-age=30, stale-while-revalidate=300";
 
   return async (request: Request): Promise<Response> => {
