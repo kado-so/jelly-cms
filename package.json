@@ -1,6 +1,6 @@
 {
   "name": "jelly-cms",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Agent-native headless CMS with separate authoring and delivery planes, zero WYSIWYG editor, CI-style content reviews, built-in image optimization, OG/SERP tooling, and Drizzle support.",
   "license": "Apache-2.0",
   "type": "module",
