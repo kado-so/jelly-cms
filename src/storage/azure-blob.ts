@@ -21,12 +21,14 @@ const AZURITE_KEY =
 function parseConnectionString(conn: string): {
   accountName: string;
   accountKey: string;
+  sasToken: string | null;
   endpoint: string;
 } {
   if (conn.trim() === "UseDevelopmentStorage=true") {
     return {
       accountName: AZURITE_ACCOUNT,
       accountKey: AZURITE_KEY,
+      sasToken: null,
       endpoint: `http://127.0.0.1:10000/${AZURITE_ACCOUNT}`,
     };
   }
@@ -39,15 +41,29 @@ function parseConnectionString(conn: string): {
   }
   const accountName = map.get("AccountName") ?? "";
   const accountKey = map.get("AccountKey") ?? "";
+  const sasRaw = map.get("SharedAccessSignature") ?? "";
+  const sasToken = sasRaw ? sasRaw.replace(/^\?+/, "") : null;
   const blobEndpoint = map.get("BlobEndpoint");
   const protocol = map.get("DefaultEndpointsProtocol") ?? "https";
   const suffix = map.get("EndpointSuffix") ?? "core.windows.net";
+
+  if (sasToken && blobEndpoint) {
+    return {
+      accountName,
+      accountKey: "",
+      sasToken,
+      endpoint: blobEndpoint.replace(/\/+$/, ""),
+    };
+  }
   if (!accountName || !accountKey) {
-    throw new Error("Azure Blob connectionString must contain AccountName and AccountKey.");
+    throw new Error(
+      "Azure Blob connectionString must contain either BlobEndpoint + SharedAccessSignature or AccountName + AccountKey.",
+    );
   }
   return {
     accountName,
     accountKey,
+    sasToken: null,
     endpoint: blobEndpoint
       ? blobEndpoint.replace(/\/+$/, "")
       : `${protocol}://${accountName}.blob.${suffix}`,
@@ -55,7 +71,8 @@ function parseConnectionString(conn: string): {
 }
 
 /**
- * Zero-dependency Azure Blob StorageAdapter using SharedKey REST signing over fetch.
+ * Zero-dependency Azure Blob StorageAdapter supporting both SAS connection strings
+ * (`BlobEndpoint=...;SharedAccessSignature=...`) and SharedKey (`AccountName=...;AccountKey=...`).
  */
 export function createAzureBlobStorageAdapter(options: AzureBlobStorageOptions): StorageAdapter {
   const parsed = options.connectionString
@@ -63,19 +80,20 @@ export function createAzureBlobStorageAdapter(options: AzureBlobStorageOptions):
     : {
         accountName: options.accountName ?? "",
         accountKey: options.accountKey ?? "",
+        sasToken: null,
         endpoint:
           options.endpoint?.replace(/\/+$/, "") ??
           `https://${options.accountName}.blob.core.windows.net`,
       };
 
-  if (!parsed.accountName || !parsed.accountKey) {
+  if (!parsed.sasToken && (!parsed.accountName || !parsed.accountKey)) {
     throw new Error(
-      "Azure Blob StorageAdapter requires either connectionString or accountName + accountKey.",
+      "Azure Blob StorageAdapter requires a SAS connectionString or accountName + accountKey.",
     );
   }
 
   const endpoint = options.endpoint?.replace(/\/+$/, "") ?? parsed.endpoint;
-  const keyBytes = Buffer.from(parsed.accountKey, "base64");
+  const keyBytes = parsed.accountKey ? Buffer.from(parsed.accountKey, "base64") : null;
   const prefix = options.keyPrefix ? `${options.keyPrefix.replace(/^\/+|\/+$/g, "")}/` : "";
   const fetchFn = options.fetch ?? globalThis.fetch;
   const apiVersion = "2023-11-03";
@@ -89,7 +107,8 @@ export function createAzureBlobStorageAdapter(options: AzureBlobStorageOptions):
     contentType?: string,
   ): Promise<Response> => {
     const blobPath = fullKey(key);
-    const url = new URL(`${endpoint}/${encodeURIComponent(options.containerName)}/${blobPath}`);
+    const baseUrl = `${endpoint}/${encodeURIComponent(options.containerName)}/${blobPath}`;
+    const url = new URL(parsed.sasToken ? `${baseUrl}?${parsed.sasToken}` : baseUrl);
     const xMsDate = new Date().toUTCString();
     const contentLength = body && body.byteLength > 0 ? String(body.byteLength) : "";
 
@@ -101,38 +120,39 @@ export function createAzureBlobStorageAdapter(options: AzureBlobStorageOptions):
       msHeaders["x-ms-blob-type"] = "BlockBlob";
     }
 
-    const canonicalizedHeaders = Object.keys(msHeaders)
-      .sort()
-      .map((k) => `${k}:${msHeaders[k]}\n`)
-      .join("");
-
-    // CanonicalizedResource must include /<accountName>/<path>
-    const canonicalizedResource = url.pathname.startsWith(`/${parsed.accountName}/`)
-      ? url.pathname
-      : `/${parsed.accountName}${url.pathname}`;
-
-    const stringToSign = [
-      method,
-      "", // Content-Encoding
-      "", // Content-Language
-      contentLength, // Content-Length
-      "", // Content-MD5
-      contentType ?? "", // Content-Type
-      "", // Date
-      "", // If-Modified-Since
-      "", // If-Match
-      "", // If-None-Match
-      "", // If-Unmodified-Since
-      "", // Range
-      canonicalizedHeaders + canonicalizedResource,
-    ].join("\n");
-
-    const sig = createHmac("sha256", keyBytes).update(stringToSign, "utf8").digest("base64");
-
     const headers = new Headers(msHeaders);
-    headers.set("authorization", `SharedKey ${parsed.accountName}:${sig}`);
     if (contentType) headers.set("content-type", contentType);
     if (contentLength) headers.set("content-length", contentLength);
+
+    if (!parsed.sasToken && keyBytes) {
+      const canonicalizedHeaders = Object.keys(msHeaders)
+        .sort()
+        .map((k) => `${k}:${msHeaders[k]}\n`)
+        .join("");
+
+      const canonicalizedResource = url.pathname.startsWith(`/${parsed.accountName}/`)
+        ? url.pathname
+        : `/${parsed.accountName}${url.pathname}`;
+
+      const stringToSign = [
+        method,
+        "",
+        "",
+        contentLength,
+        "",
+        contentType ?? "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        canonicalizedHeaders + canonicalizedResource,
+      ].join("\n");
+
+      const sig = createHmac("sha256", keyBytes).update(stringToSign, "utf8").digest("base64");
+      headers.set("authorization", `SharedKey ${parsed.accountName}:${sig}`);
+    }
 
     return fetchFn(url.toString(), {
       method,

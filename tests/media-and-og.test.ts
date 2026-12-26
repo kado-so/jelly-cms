@@ -156,5 +156,28 @@ describe("Internal WASM Image Optimization, OG Card Generator & Storage Adapters
     await azure.put("media/bb/pic.webp", new Uint8Array([1, 2, 3]), "image/webp");
     expect(capturedAz[0]?.auth).toMatch(/^SharedKey devstoreaccount1:/);
     expect(capturedAz[0]?.blobType).toBe("BlockBlob");
+
+    const capturedSas: Array<{ url: string; auth: string | null; blobType: string | null }> = [];
+    const azureSas = createAzureBlobStorageAdapter({
+      connectionString:
+        "BlobEndpoint=https://acct.blob.core.windows.net;SharedAccessSignature=sv=2023-11-03&sig=abc",
+      containerName: "blog-media",
+      keyPrefix: "jelly",
+      fetch: async (input, init) => {
+        const headers = new Headers(init?.headers);
+        capturedSas.push({
+          url: String(input),
+          auth: headers.get("authorization"),
+          blobType: headers.get("x-ms-blob-type"),
+        });
+        return new Response(null, { status: 201 });
+      },
+    });
+    await azureSas.put("media/cc/pic.webp", new Uint8Array([4, 5, 6]), "image/webp");
+    expect(capturedSas[0]?.url).toBe(
+      "https://acct.blob.core.windows.net/blog-media/jelly/media/cc/pic.webp?sv=2023-11-03&sig=abc",
+    );
+    expect(capturedSas[0]?.auth).toBeNull();
+    expect(capturedSas[0]?.blobType).toBe("BlockBlob");
   });
 });
