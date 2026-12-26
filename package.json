@@ -24,8 +24,12 @@
     "open-graph"
   ],
   "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
     "dist",
+    "docs/assets/coo.png",
     "LICENSE",
     "README.md"
   ],
@@ -64,6 +68,7 @@
     "format": "oxfmt src tests examples",
     "format:check": "oxfmt --check src tests examples",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build",
+    "prepublishOnly": "pnpm check",
     "demo": "node --import tsx examples/dual-server/demo.ts"
   },
   "dependencies": {
